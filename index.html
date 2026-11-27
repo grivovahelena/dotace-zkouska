@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotace: příprava na zkoušku</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a33;--muted:#5d6b75;--line:#e2ded5;--acc:#2f6f5e;--acc2:#e7f1ec;--ok:#2e7d32;--okbg:#e6f4e7;--bad:#c0392b;--badbg:#fbeae8;--warn:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--acc);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h1{font-size:1.1rem;margin:0;flex:1;cursor:pointer}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:.9rem;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h2{font-size:1.25rem;margin:.2em 0 .6em}
+h3{font-size:1.05rem;margin:.2em 0 .5em}
+.muted{color:var(--muted);font-size:.92rem}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;cursor:pointer;margin:4px 6px 4px 0}
+.btn.sec{background:var(--acc2);color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.big{padding:20px;text-align:left;font-size:1.05rem}
+.big b{display:block;font-size:1.15rem;margin-bottom:4px}
+.okr{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer}
+.okr:hover{border-color:var(--acc)}
+.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--acc2);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700}
+.okr .t{flex:1}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.pct{font-size:.85rem;color:var(--muted);min-width:46px;text-align:right}
+ul.vy{padding-left:20px}ul.vy li{margin-bottom:8px}
+.q{font-size:1.08rem;font-weight:600;margin-bottom:6px}
+.hint{font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.opt input{margin-top:4px;transform:scale(1.2)}
+.opt.sel{border-color:var(--acc);background:var(--acc2)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.fb{border-radius:10px;padding:12px;margin-top:10px}
+.fb.ok{background:var(--okbg);color:#1b5e20}.fb.bad{background:var(--badbg);color:#7f1d1d}.fb.neu{background:#f3f0e8}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.tag{display:inline-block;font-size:.78rem;background:var(--acc2);color:var(--acc);border-radius:20px;padding:2px 10px;margin-bottom:8px}
+.prog{font-size:.88rem;color:var(--muted);margin-bottom:8px}
+.res{font-size:2.2rem;font-weight:800;margin:.2em 0}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><h1 onclick="home()">📘 Dotace: příprava na zkoušku</h1><button onclick="home()">Domů</button></header>
+<main id="app"></main>
+<footer>Učivo z přednášek k předmětu Dotační výzvy a inovační priority · připravila Mgr. Helena Gřivová (vytvořeno pomocí AI)</footer>
+<script>
+// ====== OBSAH APLIKACE (lze upravovat) ======
+// Typy otázek: m = výběr (1 až 3 správné možnosti), tf = pravda/nepravda, o = otevřená
+const OKRUHY = [
+{ id:1, nazev:"Dotační výzva: co to je",
+  vyklad:[
+    "Dotační výzva je oficiální oznámení a soubor podmínek, kterými řídicí orgán (např. ministerstvo nebo evropský fond) vyzývá potenciální žadatele k předkládání žádostí o finanční podporu (dotaci) na realizaci konkrétních projektů.",
+    "Výzva je klíčový dokument, který spouští samotný proces přijímání žádostí.",
+    "Výzvy nevycházejí náhodně, jsou navázány na dlouhodobější dotační programy a jejich harmonogramy.",
+    "Přehledy vyhlášených výzev pro ČR jsou např. na portálu DotaceEU nebo na stránkách Ministerstva pro místní rozvoj."
+  ],
+  otazky:[
+    {t:"m", q:"Co je dotační výzva?", o:["Oficiální oznámení a soubor podmínek, kterými řídicí orgán vyzývá žadatele k předkládání žádostí o dotaci","Smlouva mezi příjemcem a poskytovatelem dotace o proplacení výdajů","Závěrečná zpráva o realizaci projektu","Seznam schválených projektů a příjemců"], c:[0], e:"Výzva je oficiální oznámení + soubor podmínek. Smlouva se podepisuje až po schválení projektu."},
+    {t:"tf", q:"Dotační výzva je klíčovým dokumentem, který spouští proces přijímání žádostí.", c:true, e:"Ano, tak ji definují podklady."},
+    {t:"tf", q:"Dotační výzvy vycházejí nahodile, bez vazby na dlouhodobé programy.", c:false, e:"Naopak: výzvy jsou navázány na dlouhodobější dotační programy a jejich harmonogramy."},
+    {t:"m", q:"Kdo podle podkladů vyhlašuje dotační výzvu?", o:["Řídicí orgán, např. ministerstvo","Evropský fond","Žadatel o dotaci","Banka, která poskytuje úvěr"], c:[0,1], e:"Výzvu vyhlašuje řídicí orgán (např. ministerstvo nebo evropský fond)."},
+    {t:"o", q:"Vysvětlete, co je dotační výzva a jakou má roli v procesu získání dotace.", a:"Oficiální oznámení a soubor podmínek, kterými řídicí orgán (ministerstvo, evropský fond) vyzývá žadatele k podání žádostí o dotaci na konkrétní projekty. Je to klíčový dokument, který spouští příjem žádostí; výzvy navazují na dlouhodobé programy a jejich harmonogramy."}
+  ]},
+{ id:2, nazev:"Typy dotačních výzev",
+  vyklad:[
+    "Podle způsobu přijímání a hodnocení žádostí se výzvy dělí na průběžné, kolové (soutěžní) a jednorázové.",
+    "Průběžná výzva: žádosti se schvalují postupně, jak přicházejí. Rozhoduje rychlost podání; jakmile se vyčerpá alokace, příjem se ukončí.",
+    "Kolová (soutěžní) výzva: žádosti se sbírají do pevného data, pak se porovnají a obodují. Podporu získají nejlepší projekty až do vyčerpání alokace.",
+    "Jednorázová výzva: má pevně ohraničený začátek a konec, často pro specifický, časově omezený účel (např. mimořádné krizové programy)."
+  ],
+  otazky:[
+    {t:"m", q:"Které typy dotačních výzev rozlišujeme podle způsobu přijímání a hodnocení žádostí?", o:["Průběžná","Kolová (soutěžní)","Jednorázová","Regionální","Investiční","Komunitární"], c:[0,1,2], e:"Tři typy: průběžná, kolová (soutěžní) a jednorázová."},
+    {t:"m", q:"U které výzvy rozhoduje hlavně rychlost podání žádosti?", o:["Průběžná","Kolová","Jednorázová","Komunitární"], c:[0], e:"Průběžná výzva: žádosti se schvalují, jak přicházejí, dokud se nevyčerpá alokace."},
+    {t:"m", q:"Která výzva sbírá žádosti do pevně stanoveného data a pak je porovná a oboduje?", o:["Kolová (soutěžní)","Průběžná","Jednorázová","Harmonogramová"], c:[0], e:"Kolová výzva: projekty spolu soutěží, každý bod v hodnocení se počítá."},
+    {t:"tf", q:"Jednorázová výzva má pevně ohraničený začátek a konec a bývá určena pro časově omezený účel, např. mimořádné krizové programy.", c:true, e:"Ano."},
+    {t:"tf", q:"U průběžné výzvy se příjem žádostí ukončí, jakmile se vyčerpá připravený rozpočet (alokace).", c:true, e:"Ano, proto u ní rozhoduje rychlost."},
+    {t:"o", q:"Popište tři základní typy dotačních výzev a jejich rozdíl.", a:"Průběžná: schvalování postupně podle došlých žádostí, rozhoduje rychlost, končí vyčerpáním alokace. Kolová (soutěžní): sběr do pevného data, porovnání a bodování, podpora nejlepším do vyčerpání alokace. Jednorázová: pevný začátek a konec, specifický časově omezený účel (např. krizové programy)."}
+  ]},
+{ id:3, nazev:"Členění výzev",
+  vyklad:[
+    "Výzvy (Dotace EU) lze rozdělit na: dotační tituly, finanční nástroje a unijní programy.",
+    "Harmonogram výzev je veřejně dostupný dokument, ze kterého žadatelé včas zjistí: kdy budou vyhlašovány nové výzvy, na co budou zaměřeny a kolik prostředků řídicí orgán na výzvu vyčlenil."
+  ],
+  otazky:[
+    {t:"m", q:"Na co lze rozdělit výzvy (Dotace EU)?", o:["Dotační tituly","Finanční nástroje","Unijní programy","Krajské rozpočty","Smlouvy o dílo"], c:[0,1,2], e:"Dotační tituly, finanční nástroje a unijní programy."},
+    {t:"m", q:"Co se žadatel dozví z harmonogramu výzev?", o:["Kdy budou vyhlašovány nové výzvy","Na co budou výzvy zaměřeny","Kolik prostředků řídicí orgán na výzvu vyčlenil","Kdo dotaci určitě získá"], c:[0,1,2], e:"Harmonogram uvádí termíny, zaměření a vyčleněné prostředky."},
+    {t:"tf", q:"Harmonogram výzev je neveřejný interní dokument řídicího orgánu.", c:false, e:"Je veřejně dostupný a slouží žadatelům k získání včasné informace."}
+  ]},
+{ id:4, nazev:"Obsah výzvy",
+  vyklad:[
+    "Každá výzva přesně definuje mantinely, za jakých je možné peníze získat:",
+    "Oprávnění žadatelé: kdo může žádat (obce, firmy, neziskové organizace, školy či jednotlivci).",
+    "Podporované aktivity: na co lze peníze využít (např. zateplení budov, výzkum, digitalizace).",
+    "Alokace výzvy: celkový objem peněz připravený pro výzvu.",
+    "Míra podpory: jaké procento nákladů dotace pokryje (např. do 70 %) a kolik činí spoluúčast.",
+    "Časový harmonogram: přesný termín (od kdy do kdy) pro podávání žádostí."
+  ],
+  otazky:[
+    {t:"m", q:"Co je součástí textu dotační výzvy?", o:["Oprávnění žadatelé","Alokace výzvy","Míra podpory","Seznam úspěšných příjemců","Závěrečná zpráva projektu"], c:[0,1,2], e:"Výzva obsahuje oprávněné žadatele, podporované aktivity, alokaci, míru podpory a časový harmonogram."},
+    {t:"m", q:"Co znamená ‚alokace výzvy‘?", o:["Celkový objem finančních prostředků připravený pro danou výzvu","Procento nákladů, které dotace pokryje","Termín pro podání žádostí","Seznam podporovaných aktivit"], c:[0], e:"Alokace = celkový objem peněz pro výzvu. Procento nákladů je míra podpory."},
+    {t:"m", q:"Co vyjadřuje ‚míra podpory‘?", o:["Jaké procento z celkových nákladů dotace pokryje a kolik musí činit spoluúčast","Celkový objem peněz ve výzvě","Kdo může o dotaci žádat","Na co lze peníze využít"], c:[0], e:"Např. dotace do výše 70 %, zbytek je spoluúčast."},
+    {t:"tf", q:"Výzva stanoví přesný termín (od kdy do kdy), ve kterém je možné žádosti podávat.", c:true, e:"Ano, to je časový harmonogram výzvy."},
+    {t:"o", q:"Vyjmenujte, co obsahuje text dotační výzvy.", a:"Oprávněné žadatele, podporované aktivity, alokaci výzvy, míru podpory (a spoluúčast) a časový harmonogram podávání žádostí."}
+  ]},
+{ id:5, nazev:"Inovační priority: co to je",
+  vyklad:[
+    "Inovační priority v ČR se dělí na národní strategické zaměření a regionální priority přizpůsobené místním potřebám.",
+    "Národní inovační a výzkumné priority jsou definovány prostřednictvím Národních priorit orientovaného výzkumu, experimentálního vývoje a inovací (NPOV) a strategického rámce RIS3 (Národní výzkumná a inovační strategie pro inteligentní specializaci).",
+    "Národní priority orientovaného výzkumu: energetická transformace, udržitelnost, adaptace na změnu klimatu, digitální technologie.",
+    "Horizontální (průřezové) priority: zlepšení inovačního prostředí jako celku, transfer znalostí mezi vědou a byznysem, rozvoj lidských zdrojů.",
+    "Financování: hlavním dotačním nástrojem pro podniky je OP TAK (digitalizace, nové technologie, inovační vouchery)."
+  ],
+  otazky:[
+    {t:"m", q:"Čím jsou definovány národní inovační a výzkumné priority ČR?", o:["Národními prioritami orientovaného výzkumu, experimentálního vývoje a inovací (NPOV)","Strategickým rámcem RIS3","Harmonogramem výzev","Dohodou o partnerství"], c:[0,1], e:"NPOV a RIS3 (Národní výzkumná a inovační strategie pro inteligentní specializaci)."},
+    {t:"m", q:"Co znamená zkratka RIS3?", o:["Národní výzkumná a inovační strategie pro inteligentní specializaci","Regionální inovační systém 3. generace","Rámec investic do strukturálních fondů","Registr inovačních subjektů"], c:[0], e:"RIS3 = Národní výzkumná a inovační strategie pro inteligentní specializaci."},
+    {t:"m", q:"Na co se zaměřují horizontální (průřezové) priority?", o:["Zlepšení inovačního prostředí jako celku","Transfer znalostí mezi vědou a byznysem","Rozvoj lidských zdrojů","Výstavbu dálnic"], c:[0,1,2], e:"Horizontální priority míří na inovační prostředí, transfer znalostí a lidské zdroje."},
+    {t:"tf", q:"Hlavním dotačním nástrojem pro podniky v oblasti inovačních priorit je OP TAK.", c:true, e:"Ano, OP TAK podporuje digitalizaci, nové technologie a inovační vouchery."},
+    {t:"m", q:"Které oblasti patří mezi národní priority orientovaného výzkumu?", o:["Energetická transformace","Adaptace na změnu klimatu","Digitální technologie","Zemědělské přímé platby"], c:[0,1,2], e:"Dále i udržitelnost. Přímé platby patří do zemědělské politiky."}
+  ]},
+{ id:6, nazev:"Inovační priority: kategorie národní a regionální",
+  vyklad:[
+    "Dvě kategorie: národní strategické zaměření a regionální priority přizpůsobené místním potřebám.",
+    "Příklad regionu: Moravskoslezský kraj. Vize: proměnit kraj v „chytrý zelený region“ (digitální transformace, čistá energie), do roku 2030+.",
+    "Horizontální priority MSK: talent management, podnikavost, startupy, užší spolupráce firem s univerzitami.",
+    "Dokument: Regionální inovační strategie Moravskoslezského kraje (RIS MSK). Koordinuje Moravskoslezské inovační centrum Ostrava (MSIC) prostřednictvím regionální strategie RIS3.",
+    "Inovační priority se dělí do tzv. domén inteligentní specializace (silné stránky kraje, technologické trendy, akademické zázemí).",
+    "OP TAK se vztahuje na regiony NUTS: CZ02 Střední Čechy, CZ03 Jihozápad, CZ04 Severozápad, CZ05 Severovýchod, CZ06 Jihovýchod, CZ07 Střední Morava, CZ08 Moravskoslezsko."
+  ],
+  otazky:[
+    {t:"m", q:"Na jaké kategorie se dělí inovační priority v ČR?", o:["Národní strategické zaměření","Regionální priority přizpůsobené místním potřebám","Komunitární priority","Přeshraniční priority"], c:[0,1], e:"Národní a regionální."},
+    {t:"m", q:"Kdo koordinuje inovační ekosystém Moravskoslezského kraje?", o:["Moravskoslezské inovační centrum Ostrava (MSIC)","Ministerstvo pro místní rozvoj","Národní rozvojová banka","Technologická agentura ČR"], c:[0], e:"MSIC prostřednictvím regionální strategie RIS3."},
+    {t:"tf", q:"Vizí Moravskoslezského kraje je proměnit se v „chytrý zelený region“.", c:true, e:"Ano, s důrazem na digitální transformaci a čistou energii."},
+    {t:"m", q:"Jak se nazývají specifické tematické oblasti, do kterých se dělí regionální inovační priority?", o:["Domény inteligentní specializace","Prioritní osy","Okruhy VFR","Cíle politiky soudržnosti"], c:[0], e:"Domény inteligentní specializace stavějí na silných stránkách kraje."},
+    {t:"tf", q:"Program OP TAK se vztahuje i na region hlavního města Prahy (CZ01).", c:false, e:"Ve výčtu regionů NUTS pro OP TAK jsou CZ02 až CZ08, Praha (CZ01) tam není."}
+  ]},
+{ id:7, nazev:"Dotační politika ČR (a EU)",
+  vyklad:[
+    "Dotační politika ČR a EU slouží k vyrovnávání rozdílů mezi regiony, podpoře ekonomiky, vzdělávání, vědy a udržitelného rozvoje.",
+    "Evropské peníze pocházejí z rozpočtu EU a doplňují je národní zdroje ČR. ČR je v čisté pozici: z EU získává víc, než do ní odvádí.",
+    "Dotační politika EU = přerozdělování peněz z unijního rozpočtu. Hlavní cíle: soudržnost (kohezní politika), Zelená a digitální dohoda, zemědělství a venkov, věda a výzkum (např. Horizon).",
+    "Klíčové evropské fondy: EFRR (infrastruktura, věda, podnikání, regiony), ESF+ (zaměstnanost, vzdělávání, sociální začleňování), Fond soudržnosti (doprava, životní prostředí), SZP (zemědělci, krajina).",
+    "Hlavní pilíře: Evropské fondy (strukturální a investiční fondy, operační programy v ČR) a Národní dotace (programy přímo ze státního rozpočtu).",
+    "Dotace se rozdělují v programových obdobích; balík peněz se dělí do operačních programů, které spravují jednotlivá ministerstva.",
+    "Období 2021–2027: politika soudržnosti, více než 550 mld. Kč, projekty pro Česko inteligentnější, zelenější, propojenější, sociálnější a bližší občanům."
+  ],
+  otazky:[
+    {t:"tf", q:"Česká republika je vůči EU v čisté pozici, tedy z EU získává více peněz, než do ní odvádí.", c:true, e:"Ano, tak to uvádějí podklady."},
+    {t:"m", q:"Které fondy uvádějí podklady jako klíčové evropské fondy pro snižování rozdílů mezi regiony?", o:["Evropský fond pro regionální rozvoj (EFRR)","Evropský sociální fond plus (ESF+)","Fond soudržnosti","Národní rozvojová banka"], c:[0,1,2], e:"Dále SZP. NRB je česká státní banka, ne evropský fond."},
+    {t:"m", q:"Který fond se zaměřuje na zaměstnanost, vzdělávání a sociální začleňování?", o:["ESF+","EFRR","Fond soudržnosti","Modernizační fond"], c:[0], e:"ESF+ = Evropský sociální fond plus."},
+    {t:"m", q:"Který fond financuje velké investice do dopravní sítě a životního prostředí?", o:["Fond soudržnosti","ESF+","Fond pro vnitřní bezpečnost","Visegrádský fond"], c:[0], e:"Fond soudržnosti."},
+    {t:"m", q:"Jaké jsou dva hlavní pilíře dotační politiky EU a ČR?", o:["Evropské fondy","Národní dotace","Komerční úvěry","Soukromé nadace"], c:[0,1], e:"Evropské fondy (strukturální a investiční fondy, OP v ČR) a národní dotace ze státního rozpočtu."},
+    {t:"tf", q:"Dotace jsou rozdělovány v cyklech zvaných programová období a balík peněz se dělí do operačních programů spravovaných ministerstvy.", c:true, e:"Ano."},
+    {t:"o", q:"Popište hlavní cíle dotační politiky EU.", a:"Soudržnost (kohezní politika, snižování rozdílů mezi chudšími a bohatšími regiony), Zelená a digitální dohoda (ekologie, OZE, modernizace průmyslu, digitalizace), zemědělství a venkov (přímé platby, rozvoj venkova), věda a výzkum (např. Horizon)."}
+  ]},
+{ id:8, nazev:"Typy dotací a jednotlivé programy",
+  vyklad:[
+    "1) EU dotace: Fondy EU 2021–2027, operační programy (OP TAK, OP ŽP, OP JAK, IROP, OP Rybářství), programy přeshraniční spolupráce (Interreg), Národní plán obnovy (z EU NextGenerationEU).",
+    "2) Národní dotace: programy přímo ze státního rozpočtu, např. MPO, MZe, TA ČR, CzechInvest a CzechTrade.",
+    "3) Krajské a obecní dotace: vlastní dotační tituly krajů, obecní dotace (kultura, sport, podnikání).",
+    "Fondy jsou nástrojem realizace evropské politiky soudržnosti; EU uplatňuje striktní pravidla, aby byly finance využity transparentně a odpovědně.",
+    "Fondy EU mají mnoho podob: granty, dotace spravované národními a regionálními autoritami, půjčky, záruky a kapitálové investice, půjčky členským i nečlenským státům, ceny pro vítěze v programu Horizont Evropa."
+  ],
+  otazky:[
+    {t:"m", q:"Jaké typy dotací v ČR rozlišují podklady?", o:["EU dotace","Národní dotace","Krajské a obecní dotace","Firemní dotace bank"], c:[0,1,2], e:"Tři typy: EU, národní, krajské a obecní."},
+    {t:"m", q:"Co patří mezi národní dotace?", o:["Programy MPO","Programy TA ČR","Programy CzechInvestu a CzechTrade","Interreg"], c:[0,1,2], e:"Interreg je program přeshraniční spolupráce, tedy EU dotace."},
+    {t:"tf", q:"Národní plán obnovy je financován z EU nástroje NextGenerationEU.", c:true, e:"Ano, proto ho podklady řadí mezi EU dotace."},
+    {t:"m", q:"Jaké podoby mají fondy (financování) EU?", o:["Granty","Půjčky, záruky a kapitálové investice","Ceny pro vítěze v programu Horizont Evropa","Daňové prázdniny"], c:[0,1,2], e:"Dále dotace spravované národními a regionálními autoritami a půjčky členským i nečlenským státům."}
+  ]},
+{ id:9, nazev:"Správa finančních prostředků: přímé, nepřímé a sdílené řízení",
+  vyklad:[
+    "Přímé řízení: Evropská komise řídí výdaje sama, projekty provádějí její útvary v ústředí, delegace EU nebo výkonné agentury EU. (Váže se k unijním/komunitárním programům.)",
+    "Nepřímé řízení: programy realizují nečlenské země, mezinárodní organizace, rozvojové agentury či další subjekty; výzvy zveřejňují samy tyto řídicí orgány.",
+    "Sdílené řízení: Komise svěřuje řízení programů členským státům na základě dohod (např. ministerstvům jako řídicím orgánům). Období se obvykle shoduje s víceletým finančním rámcem.",
+    "Ve sdíleném řízení se spravuje přibližně 80 % prostředků EU.",
+    "Cíl sdíleného řízení: rozhodovat co nejblíže občanům; spojuje místní potřeby s evropskými cíli, státy a Komise sdílejí odpovědnost a programy financují společně."
+  ],
+  otazky:[
+    {t:"m", q:"Kdy jde o přímé řízení prostředků EU?", o:["Projekty provádějí přímo útvary Komise, delegace EU nebo výkonné agentury EU","Programy realizují nečlenské země nebo mezinárodní organizace","Řízení je dohodou svěřeno členským státům","Prostředky spravuje kraj"], c:[0], e:"Přímé řízení = Evropská komise sama."},
+    {t:"m", q:"Kdo realizuje programy v nepřímém řízení?", o:["Nečlenské země","Mezinárodní organizace","Rozvojové agentury","Útvary Evropské komise v ústředí"], c:[0,1,2], e:"Útvary Komise = přímé řízení."},
+    {t:"m", q:"Kolik prostředků EU se v praxi spravuje ve sdíleném řízení?", o:["Přibližně 80 %","Přibližně 20 %","Přibližně 50 %","100 %"], c:[0], e:"Přibližně 80 %."},
+    {t:"tf", q:"Ve sdíleném řízení svěřují členské státy správu evropských peněz řídicím orgánům, např. ministerstvům.", c:true, e:"Ano; ty pak vyhlašují výzvy a zadávací řízení."},
+    {t:"tf", q:"Období pro sdílené řízení se obvykle shoduje s obdobím víceletého finančního rámce.", c:true, e:"Ano."},
+    {t:"o", q:"Vysvětlete rozdíl mezi přímým, nepřímým a sdíleným řízením prostředků EU.", a:"Přímé: Komise řídí sama (útvary v ústředí, delegace, výkonné agentury), typicky unijní programy. Nepřímé: realizují nečlenské země, mezinárodní organizace, rozvojové agentury. Sdílené: Komise dohodou svěřuje řízení členským státům (řídicí orgány, ministerstva), cca 80 % prostředků EU, rozhodování blíže občanům."}
+  ]},
+{ id:10, nazev:"Fondy EU: strukturální a investiční fondy a ostatní nástroje",
+  vyklad:[
+    "Evropské strukturální a investiční fondy (5): Evropský fond pro regionální rozvoj, Evropský sociální fond+, Fond soudržnosti, Evropský zemědělský fond pro rozvoj venkova, Evropský námořní, rybářský a akvakulturní fond.",
+    "Další fondy EU: Fond solidarity EU, Evropský fond pro přizpůsobení se globalizaci, Fond evropské pomoci nejchudším osobám, Evropský fond pro strategické investice, Fond pro spravedlivou transformaci, Evropský obranný fond.",
+    "NextGeneration EU: dočasná obnova po covidu, až 800 mld. eur; tvoří ho nástroj pro oživení a odolnost a REACT-EU.",
+    "Nástroje vnější spolupráce (spolupráce s mimoevropskými, hlavně rozvojovými zeměmi): IPA, ENI, NDICI, EFSD+, Nástroj partnerství, Evropský nástroj pro demokracii a lidská práva, Nástroj stability a míru, nástroj pro jadernou bezpečnost, nástroj rozvojové spolupráce.",
+    "Fondy v oblasti vnitřních věcí: 1) Azylový, migrační a integrační fond (AMIF, cca 9,9 mld. €), 2) Fond pro vnitřní bezpečnost (1,93 mld. €; terorismus, radikalismus, organizovaný zločin, kyberkriminalita), 3) Fond integrované správy hranic (IBMF).",
+    "Kdo může získat finance z EU: výzkumní pracovníci, zemědělci, malé a střední podniky, mladí lidé, veřejnoprávní subjekty, nevládní a neziskové organizace a další."
+  ],
+  otazky:[
+    {t:"m", q:"Kolik je evropských strukturálních a investičních fondů?", o:["5","3","7","9"], c:[0], e:"EFRR, ESF+, Fond soudržnosti, EZFRV a ENRAF."},
+    {t:"m", q:"Které fondy patří mezi evropské strukturální a investiční fondy?", o:["Evropský fond pro regionální rozvoj","Evropský zemědělský fond pro rozvoj venkova","Evropský námořní, rybářský a akvakulturní fond","Fond solidarity EU","Evropský obranný fond"], c:[0,1,2], e:"Fond solidarity a Evropský obranný fond jsou ‚další fondy EU‘."},
+    {t:"m", q:"Co patří mezi nástroje vnější spolupráce EU?", o:["Nástroj předvstupní pomoci (IPA)","Nástroj pro sousedství a rozvojovou a mezinárodní spolupráci (NDICI)","Evropský fond pro udržitelný rozvoj plus (EFSD+)","Fond integrované správy hranic"], c:[0,1,2], e:"Fond integrované správy hranic je fond v oblasti vnitřních věcí."},
+    {t:"m", q:"Které fondy patří do oblasti vnitřních věcí?", o:["Azylový, migrační a integrační fond","Fond pro vnitřní bezpečnost","Fond integrované správy hranic","Fond soudržnosti"], c:[0,1,2], e:"Tři fondy vnitřních věcí."},
+    {t:"tf", q:"NextGeneration EU je dočasný nástroj obnovy po pandemii covidu-19 s příspěvky až 800 mld. eur.", c:true, e:"Ano; skládá se z nástroje pro oživení a odolnost a REACT-EU."},
+    {t:"tf", q:"Fond pro vnitřní bezpečnost přispívá na boj proti terorismu, radikalismu, organizovanému zločinu a kyberkriminalitě.", c:true, e:"Ano, na období 2021–2027 ve výši 1,93 mld. €."},
+    {t:"o", q:"Vyjmenujte evropské strukturální a investiční fondy a uveďte, jaké další nástroje EU existují.", a:"ESI fondy (5): EFRR, ESF+, Fond soudržnosti, Evropský zemědělský fond pro rozvoj venkova, Evropský námořní, rybářský a akvakulturní fond. Další: další fondy EU (Fond solidarity, Fond pro spravedlivou transformaci aj.), NextGeneration EU, nástroje vnější spolupráce (IPA, ENI, NDICI, EFSD+…), fondy vnitřních věcí (AMIF, Fond pro vnitřní bezpečnost, IBMF)."}
+  ]},
+{ id:11, nazev:"Fondy EU jako finanční nástroje: úvěry, záruky, kapitálové investice",
+  vyklad:[
+    "Fondy EU neposkytují jen dotace, ale i finanční nástroje: nejčastěji úvěry, záruky a kapitálové vstupy.",
+    "Úvěr: základní a nejrozšířenější finanční nástroj, návratné poskytnutí peněz za dohodnutých podmínek. Zvýhodněný úvěr má výhodnější podmínky (nízký či nulový úrok, odklad splátek, menší zajištění).",
+    "Záruka: druhý nejrozšířenější nástroj. Banka jako ručitel slíbí vyplatit zaručenou částku, pokud klient nesplní závazek; zlepšuje přístup podnikatelů k úvěrům.",
+    "Kapitálové vstupy: dosud nejméně rozšířený nástroj, investice do základního kapitálu za vlastnický podíl (fáze akcelerátor a seed, nebo early-stage a later-stage).",
+    "Kvazi kapitálové investice stojí mezi kapitálovou investicí a úvěrem.",
+    "Pro živnostníky a podnikatele: rychlost řešení, bezúročnost úvěrů (úrok od 0 %), možnost finančního příspěvku, jednodušší administrativa.",
+    "Pro veřejný sektor (kraje, města, obce): zvýhodněné úvěry nebo záruky; jednodušší administrativa, nižší náklady, rychlost, možnost kombinovat s dotacemi (ne na stejnou věc)."
+  ],
+  otazky:[
+    {t:"m", q:"Jakou podobu mají finanční nástroje z fondů EU nejčastěji?", o:["Úvěry","Záruky","Kapitálové vstupy","Granty na mzdy"], c:[0,1,2], e:"Úvěry, záruky a kapitálové vstupy."},
+    {t:"m", q:"Který finanční nástroj je nejrozšířenější?", o:["Úvěr","Záruka","Kapitálový vstup","Kvazi kapitálová investice"], c:[0], e:"Úvěr je základní a nejrozšířenější; záruka druhá; kapitálové vstupy nejméně."},
+    {t:"tf", q:"Kapitálové vstupy jsou dosud nejméně rozšířeným typem finančního nástroje.", c:true, e:"Ano."},
+    {t:"m", q:"Co je bankovní záruka?", o:["Slib banky jako ručitele vyplatit zaručenou částku, pokud klient nesplní závazek","Investice do základního kapitálu za vlastnický podíl","Nevratná dotace na mzdy","Úvěr s nulovým úrokem"], c:[0], e:"Záruka zlepšuje přístup podnikatelů k úvěrům."},
+    {t:"tf", q:"Finanční nástroje a dotace lze v určitých případech kombinovat, ale ne na stejnou věc.", c:true, e:"Např. část zateplení z finančního nástroje a zbytek z dotace."},
+    {t:"m", q:"Jaké výhody mají finanční nástroje pro živnostníky a podnikatele?", o:["Rychlost řešení","Bezúročnost úvěrů (úrok od 0 %)","Jednodušší administrativa","Povinné výběrové řízení na dodávky"], c:[0,1,2], e:"Naopak odpadá nutnost vyhlašovat výběrové řízení."},
+    {t:"o", q:"Popište úvěry, záruky a kapitálové investice jako finanční nástroje fondů EU.", a:"Úvěr: nejrozšířenější, návratné poskytnutí peněz, zvýhodněný úvěr má výhodnější podmínky. Záruka: druhý nejrozšířenější, banka ručí za úvěr. Kapitálový vstup: nejméně rozšířený, investice do kapitálu firmy za vlastnický podíl (seed, early/later-stage); kvazi kapitál mezi kapitálem a úvěrem."}
+  ]},
+{ id:12, nazev:"Kroky k získání dotace",
+  vyklad:[
+    "10 kroků: 1) podrobný projektový záměr, 2) nalezení programu a oblasti podpory, 3) podání žádosti o podporu, 4) posouzení žádosti, 5) realizace projektu, 6) žádost o platbu, 7) vyhodnocení a vyúčtování, 8) kontrola na místě, 9) publicita projektu, 10) udržitelnost projektu.",
+    "Zjednodušeně (6 kroků): záměr, výběr programu, žádost, realizace, ukončení a proplacení, dodržení udržitelnosti.",
+    "Žádost se podává elektronicky přes systém ISKP / MS2021+; hodnotí ji řídicí orgán nebo zprostředkující subjekt podle hodnoticích kritérií výzvy.",
+    "Po schválení se podepisuje smlouva. Většina dotací se proplácí ex post (až po realizaci), do té doby z vlastních zdrojů nebo úvěru. Nákupy se řídí Pravidly pro výběr dodavatelů.",
+    "Platby: ex-post, ex-ante nebo kombinované. Nezpůsobilé výdaje řídicí orgán zkrátí (korekce).",
+    "Publicita: povinnost informovat o podpoře (plakát A3, u větších projektů billboard, pak pamětní deska).",
+    "Udržitelnost: nejčastěji 5 let (někdy 3 roky), dokumentace se archivuje 10 let; při nedodržení hrozí sankce až vrácení dotace."
+  ],
+  otazky:[
+    {t:"m", q:"Který krok je v postupu 10 kroků první?", o:["Vytvoření podrobného projektového záměru","Podání žádosti o podporu","Nalezení příslušného programu","Žádost o platbu"], c:[0], e:"Nejdřív záměr, pak výběr programu, pak žádost."},
+    {t:"m", q:"Které z těchto kroků patří mezi 10 kroků k získání dotace?", o:["Kontrola na místě","Publicita projektu","Udržitelnost projektu","Prodej projektu investorovi"], c:[0,1,2], e:"Kroky 8, 9 a 10."},
+    {t:"m", q:"Jak se nejčastěji proplácí dotace?", o:["Ex post, až po dokončení realizace (nebo její části)","Vždy předem celá částka","Až po skončení udržitelnosti","V hotovosti při podpisu smlouvy"], c:[0], e:"Do té doby hradí příjemce z vlastních zdrojů nebo z úvěru."},
+    {t:"m", q:"Jak dlouho se nejčastěji musí dodržet udržitelnost projektu?", o:["5 let","1 rok","10 let","20 let"], c:[0], e:"Nejčastěji 5 let, u vybraných projektů 3 roky. Dokumentace se archivuje 10 let."},
+    {t:"tf", q:"Dokumentaci k projektu je nutné archivovat 10 let.", c:true, e:"Ano."},
+    {t:"tf", q:"U projektů menšího rozsahu je publicita nejčastěji splněna plakátem velikosti A3 v místě realizace.", c:true, e:"U větších projektů banner či billboard, pak pamětní deska."},
+    {t:"m", q:"Přes jaký elektronický systém se podává žádost o podporu?", o:["ISKP / MS2021+","Portál farmáře eAGRI pro všechny dotace","Datová schránka EK","Účetní systém příjemce"], c:[0], e:"Systém ISKP (MS2021+)."},
+    {t:"o", q:"Vyjmenujte 10 kroků k získání dotace.", a:"1) projektový záměr, 2) nalezení programu a oblasti podpory, 3) podání žádosti, 4) posouzení žádosti, 5) realizace projektu, 6) žádost o platbu, 7) vyhodnocení a vyúčtování, 8) kontrola na místě, 9) publicita, 10) udržitelnost."}
+  ]},
+{ id:13, nazev:"Průběh čerpání zdrojů",
+  vyklad:[
+    "Čerpání zdrojů má tři fáze: plánování (vše se řídí dlouhodobými operačními programy), žádost (firmy, obce i lidé podávají projekty přes oficiální portály, např. DotaceEU) a kontrola (po schválení realizace a následné proplacení).",
+    "Seznam operací (příjemců) obsahuje všechny projekty 2021–2027: z jakého OP čerpaly, název a IČO příjemce a do budoucna i výši podpory.",
+    "Seznam operací se aktualizuje 1x měsíčně (generuje se 1. den v měsíci); obsahuje náležitosti dle nařízení (EU) č. 2021/1060. Nejsou v něm projekty Programu rozvoje venkova."
+  ],
+  otazky:[
+    {t:"m", q:"Jaké jsou fáze čerpání zdrojů podle podkladů?", o:["Plánování","Žádost","Kontrola","Privatizace"], c:[0,1,2], e:"Plánování, žádost, kontrola."},
+    {t:"tf", q:"Seznam operací (příjemců) se aktualizuje jednou měsíčně.", c:true, e:"Generuje se vždy 1. den v měsíci."},
+    {t:"tf", q:"V seznamu operací jsou zařazeny i projekty Programu rozvoje venkova.", c:false, e:"Projekty PRV v seznamu nejsou."}
+  ]},
+{ id:14, nazev:"Komunitární (unijní) programy",
+  vyklad:[
+    "Komunitární (unijní) programy spravuje Evropská komise nebo výkonné agentury; financují se přímo z rozpočtu EU (přímé řízení).",
+    "EU přispívá 40–75 % (výjimečně až 100 %). Programy jsou víceleté a poskytují pouze neinvestiční podporu.",
+    "Nemají jednotná pravidla; u většiny je nutné partnerství subjektů z více států, přednost mají projekty s celoevropským zaměřením.",
+    "Peníze nejsou určeny pro členský stát, ale pro konkrétní program; žadatelé z ČR nemají automatický nárok.",
+    "5 tematických oblastí: 1) Inovace, sítě a jednotný trh (Horizont Evropa, Nástroj pro propojení Evropy, Digitální Evropa, Program pro jednotný trh), 2) Lidské zdroje, sociální soudržnost a hodnoty (Erasmus+, Kreativní Evropa…), 3) Oživení a odolnost (EU4Health), 4) Životní prostředí a klima (LIFE), 5) Vnitřní bezpečnost, migrace a správa hranic.",
+    "Nejvýznamnější 2021–2027: Erasmus+, Horizont Evropa, LIFE. Nové: Digitální Evropa, REACT-EU, EU4Health.",
+    "Projekt mohou podat např. členské i nečlenské státy, ústřední a místní orgány, sociální partneři, neziskovky, univerzity, statistické úřady, média.",
+    "VFR 2021–2027 má okruhy: jednotný trh a inovace; soudržnost, odolnost a hodnoty; přírodní zdroje a ŽP; migrace a správa hranic; bezpečnost a obrana; sousedství a svět (+ evropská veřejná správa)."
+  ],
+  otazky:[
+    {t:"m", q:"Kolik tematických oblastí mají komunitární (unijní) programy?", o:["5","3","7","10"], c:[0], e:"Pět tematických oblastí."},
+    {t:"m", q:"Které z těchto jsou tematické oblasti unijních programů?", o:["Inovace, sítě a jednotný trh","Životní prostředí a klima","Vnitřní bezpečnost, migrace a správa hranic","Přeshraniční spolupráce"], c:[0,1,2], e:"Dále Lidské zdroje, sociální soudržnost a hodnoty a Oživení a odolnost."},
+    {t:"m", q:"Do které tematické oblasti patří Erasmus+?", o:["Lidské zdroje, sociální soudržnost a hodnoty","Inovace, sítě a jednotný trh","Oživení a odolnost","Životní prostředí a klima"], c:[0], e:"Erasmus+ = lidské zdroje."},
+    {t:"m", q:"Do které tematické oblasti patří program LIFE?", o:["Životní prostředí a klima","Oživení a odolnost","Inovace, sítě a jednotný trh","Vnitřní bezpečnost"], c:[0], e:"LIFE = životní prostředí a klima."},
+    {t:"tf", q:"Komunitární programy poskytují pouze neinvestiční podporu.", c:true, e:"Ano, peníze se musí použít na předem uvedené účely."},
+    {t:"tf", q:"Žadatelé z ČR mají v komunitárních programech automatický nárok na část rozpočtu programu.", c:false, e:"Nemají: peníze jsou určeny pro program, ne pro členský stát."},
+    {t:"m", q:"V jakém rozmezí EU obvykle přispívá na projekty komunitárních programů?", o:["40–75 % (výjimečně až 100 %)","10–20 %","85–100 % vždy","Pevně 50 %"], c:[0], e:"40–75 %, výjimečně až 100 %."},
+    {t:"o", q:"Vyjmenujte 5 tematických oblastí unijních programů a ke každé uveďte příklad programu.", a:"Inovace, sítě a jednotný trh (Horizont Evropa, Digitální Evropa); Lidské zdroje, sociální soudržnost a hodnoty (Erasmus+); Oživení a odolnost (EU4Health); Životní prostředí a klima (LIFE); Vnitřní bezpečnost, migrace a správa hranic (Azylový, migrační a integrační fond)."}
+  ]},
+{ id:15, nazev:"Operační programy v ČR 2021–2027 a OP TAK",
+  vyklad:[
+    "ČR čerpá z fondů EU od vstupu v roce 2004; nyní probíhá období 2021–2027. Koordinační roli má Národní orgán pro koordinaci (MMR).",
+    "9 operačních programů, celková alokace 550,5 mld. Kč (21,1 mld. EUR):",
+    "OP Doprava (MD) 126,8 mld. Kč; IROP (MMR) 125,2; OP TAK (MPO) 81,8; OP JAK (MŠMT) 66,3; OP ŽP (MŽP) 62,4; OP Spravedlivá transformace (MŽP) 42,9; OP Zaměstnanost+ (MPSV) 38,1; OP Technická pomoc (MMR) 6,6; OP Rybářství (MZe) 0,78.",
+    "OP D: páteřní, příměstská a městská dopravní infrastruktura, udržitelná doprava, alternativní paliva. IROP: vyvážený rozvoj území, infrastruktura, veřejné služby a správa.",
+    "OP JAK: vzdělávání na všech úrovních až po výzkum, nosná myšlenka celoživotní vzdělávání. OP ŽP: klima, odpady (potravinové, textil). OP ST: dopady odklonu od uhlí (Karlovarský, Moravskoslezský, Ústecký kraj). OP Z+: nástupce OP Zaměstnanost, veřejná správa a znevýhodněné skupiny na trhu práce. OP TP: prostředí pro implementaci Dohody o partnerství. OP R: sladkovodní akvakultura.",
+    "OP TAK: stěžejní program na podporu podnikatelů 2021–2027. Cíl: zvýšit přidanou hodnotu a produktivitu MSP, nové inovativní firmy, přechod k udržitelné a digitální ekonomice. Primárně MSP, v některých oblastech i velké podniky.",
+    "Priority OP TAK: výzkum, vývoj, inovace a digitalizace; podnikání a konkurenceschopnost; digitální infrastruktura; efektivní nakládání se zdroji; STEP; finanční nástroje."
+  ],
+  otazky:[
+    {t:"m", q:"Kolik operačních programů má ČR v období 2021–2027?", o:["9","5","7","12"], c:[0], e:"Devět OP s celkovou alokací 550,5 mld. Kč."},
+    {t:"m", q:"Jaká je celková alokace operačních programů v ČR 2021–2027?", o:["550,5 mld. Kč","81,8 mld. Kč","1 bilion Kč","21,1 mld. Kč"], c:[0], e:"550,5 mld. Kč = 21,1 mld. EUR."},
+    {t:"m", q:"Který operační program má největší alokaci?", o:["OP Doprava","IROP","OP TAK","OP JAK"], c:[0], e:"OP Doprava 126,8 mld. Kč, těsně před IROP (125,2)."},
+    {t:"m", q:"Které ministerstvo řídí OP TAK?", o:["Ministerstvo průmyslu a obchodu","Ministerstvo pro místní rozvoj","Ministerstvo financí","Ministerstvo životního prostředí"], c:[0], e:"MPO."},
+    {t:"m", q:"Které operační programy řídí Ministerstvo životního prostředí?", o:["OP Životní prostředí","OP Spravedlivá transformace","OP Rybářství","IROP"], c:[0,1], e:"OP Rybářství řídí MZe, IROP MMR."},
+    {t:"m", q:"Které operační programy řídí Ministerstvo pro místní rozvoj?", o:["IROP","OP Technická pomoc","OP Zaměstnanost+","OP Doprava"], c:[0,1], e:"OP Z+ řídí MPSV, OP D Ministerstvo dopravy."},
+    {t:"tf", q:"OP Spravedlivá transformace řeší dopady odklonu od uhlí v Karlovarském, Moravskoslezském a Ústeckém kraji.", c:true, e:"Ano, tzv. uhelné regiony."},
+    {t:"tf", q:"OP TAK je zaměřen výhradně na velké podniky.", c:false, e:"Primárně na malé a střední podniky; velké jen v některých oblastech (energie, infrastruktura, VaV)."},
+    {t:"m", q:"Co patří mezi priority OP TAK?", o:["Výzkum, vývoj, inovace a digitalizace","Digitální infrastruktura","Efektivní nakládání se zdroji","Sladkovodní akvakultura"], c:[0,1,2], e:"Dále podnikání a konkurenceschopnost, STEP a finanční nástroje."},
+    {t:"o", q:"Vyjmenujte 9 operačních programů ČR 2021–2027 a uveďte, komu je určen OP TAK.", a:"OP Doprava, IROP, OP TAK, OP JAK, OP Životní prostředí, OP Spravedlivá transformace, OP Zaměstnanost+, OP Technická pomoc, OP Rybářství (celkem 550,5 mld. Kč). OP TAK (MPO) je stěžejní program pro podnikatele, primárně MSP (v některých oblastech i velké podniky): VaVaI, digitalizace, podnikání, digitální infrastruktura, energie a zdroje."}
+  ]},
+{ id:16, nazev:"Cíle pro využití dotací EU v ČR (5 cílů) a vazba na OP",
+  vyklad:[
+    "Období 2021–2027 podporuje projekty pro Česko: inteligentnější, zelenější, propojenější, sociálnější a bližší občanům.",
+    "Inteligentnější Česko (inovace, automatizace, kyberbezpečnost): OP TAK, OP JAK, IROP, Fond spravedlivé transformace, RRF.",
+    "Propojenější Česko (doprava, autobusy, dobíjecí stanice): OP TAK, OP Doprava, IROP + FST a RRF.",
+    "Česko blíž k občanům (kulturní památky, muzea, knihovny, turistické trasy): OP TAK, OP Doprava, IROP + FST a RRF.",
+    "Sociálnější Česko (zaměstnávání znevýhodněných, sociální bydlení, zdravotnictví): OP JAK, OP Zaměstnanost+, IROP, FST, RRF.",
+    "Zelenější Česko (úspory energie, odpady, povodně a sucho): OP TAK, OP Životní prostředí, IROP, OP Doprava, FST, RRF.",
+    "RRF = Nástroj na podporu oživení a odolnosti."
+  ],
+  otazky:[
+    {t:"m", q:"Která z těchto jsou oblasti (cíle) pro využití dotací EU v ČR?", o:["Inteligentnější Česko","Zelenější Česko","Česko blíž k občanům","Bohatší Česko"], c:[0,1,2], e:"Pět cílů: inteligentnější, zelenější, propojenější, sociálnější, bližší občanům."},
+    {t:"m", q:"Pod který cíl spadá ochrana instituce před kyberhrozbami?", o:["Inteligentnější Česko","Propojenější Česko","Sociálnější Česko","Zelenější Česko"], c:[0], e:"Inteligentnější Česko (inovace, automatizace, software, kyberhrozby)."},
+    {t:"m", q:"Z jakých programů lze čerpat na Sociálnější Česko?", o:["OP Zaměstnanost+","OP JAK","IROP","OP Rybářství"], c:[0,1,2], e:"Dále Fond spravedlivé transformace a RRF."},
+    {t:"tf", q:"Dobíjecí stanice pro elektromobily a nové autobusy spadají pod cíl Propojenější Česko.", c:true, e:"Ano, s vazbou na OP TAK, OP Doprava, IROP."},
+    {t:"o", q:"Vyjmenujte 5 cílů pro využití dotací EU v ČR a ke každému jeden operační program.", a:"Inteligentnější (OP TAK), Propojenější (OP Doprava), Česko blíž k občanům (IROP), Sociálnější (OP Zaměstnanost+), Zelenější (OP Životní prostředí). IROP, FST a RRF se objevují u většiny cílů."}
+  ]},
+{ id:17, nazev:"Programy přeshraniční spolupráce",
+  vyklad:[
+    "5 programů přeshraniční spolupráce 2021–2027 (koordinuje MMR): Interreg Česko–Polsko, Interreg Slovensko–Česko, Interreg Rakousko–Česko, Interreg Bavorsko–Česko, Program spolupráce Sasko–Česko.",
+    "Česko–Polsko: kraje Liberecký, Královéhradecký, Pardubický, Olomoucký, Moravskoslezský; alokace 166,3 mil. €, fond EFRR, dotace 80 %.",
+    "Slovensko–Česko: Jihomoravský, Zlínský, Moravskoslezský kraj; řídicí orgán slovenské Ministerstvo investic, MMR je Národní orgán; rozpočet 106,7 mil. EUR, z EFRR 80 %.",
+    "Rakousko–Česko: Jihomoravský, Jihočeský kraj, Vysočina; alokace 86,8 mil. €, EFRR 80 %; oblasti výzkum a inovace, klima a ŽP, vzdělávání, kultura a cestovní ruch, přeshraniční správa.",
+    "Bavorsko–Česko: Karlovarský, Plzeňský, Jihočeský kraj; 99,1 mil. EUR z EFRR; 5 priorit: výzkum, klima a ŽP, vzdělávání, kultura a cestovní ruch, lepší správa spolupráce.",
+    "Sasko–Česko: Karlovarský, Ústecký, Liberecký kraj; alokace 152,4 mil. €, EFRR 80 %; 4 priority: inovace, změny klimatu, vzdělávání a kultura, spolupráce a důvěra.",
+    "Pro všechny: projekty s pozitivním přeshraničním dopadem, regiony NUTS 3, typická dotace z EFRR 80 %."
+  ],
+  otazky:[
+    {t:"m", q:"Které programy patří mezi programy přeshraniční spolupráce ČR?", o:["Interreg Česko–Polsko","Interreg Bavorsko–Česko","Program spolupráce Sasko–Česko","Interreg Central Europe","URBACT IV"], c:[0,1,2], e:"Central Europe je nadnárodní, URBACT meziregionální."},
+    {t:"m", q:"Kolik je programů přeshraniční spolupráce ČR 2021–2027?", o:["5","3","6","9"], c:[0], e:"Polsko, Slovensko, Rakousko, Bavorsko, Sasko."},
+    {t:"m", q:"Jaká je obvyklá výše dotace projektu z EFRR v programech přeshraniční spolupráce?", o:["80 %","50 %","100 %","40 %"], c:[0], e:"80 %."},
+    {t:"m", q:"Které české kraje patří do programu Interreg Slovensko–Česko?", o:["Jihomoravský","Zlínský","Moravskoslezský","Jihočeský"], c:[0,1,2], e:"Jihočeský kraj je v programech s Rakouskem a Bavorskem."},
+    {t:"tf", q:"Řídicím orgánem programu Interreg Slovensko–Česko je slovenské ministerstvo; české MMR působí jako Národní orgán.", c:true, e:"Ano."},
+    {t:"m", q:"Které české kraje patří do programu spolupráce Sasko–Česko?", o:["Karlovarský","Ústecký","Liberecký","Plzeňský"], c:[0,1,2], e:"Plzeňský je v programu Bavorsko–Česko."},
+    {t:"tf", q:"Program INTERREG Bavorsko–Česko má pět prioritních os.", c:true, e:"Výzkum, klima a ŽP, vzdělávání, kultura a cestovní ruch, lepší správa spolupráce."},
+    {t:"o", q:"Vyjmenujte programy přeshraniční spolupráce ČR a co mají společného.", a:"Interreg Česko–Polsko, Slovensko–Česko, Rakousko–Česko, Bavorsko–Česko, Program spolupráce Sasko–Česko (2021–2027). Koordinuje MMR, podporují projekty s přeshraničním dopadem v pohraničních regionech (NUTS 3), financování z EFRR typicky 80 %."}
+  ]},
+{ id:18, nazev:"Programy nadnárodní a meziregionální spolupráce",
+  vyklad:[
+    "Nadnárodní spolupráce: Interreg Central Europe a Interreg DANUBE. Meziregionální spolupráce: INTERREG EUROPE, ESPON, INTERACT, URBACT IV. Vše koordinuje MMR.",
+    "Interreg Central Europe: 9 států (81 regionů) střední Evropy; min. 3 financující partneři ze 3 států; alokace 224,6 mil. EUR (EFRR), pro české příjemce až 80 %; hlavně ‚měkké výstupy‘ (strategie, akční plány). Všechny 4 výzvy uzavřeny, 150 projektů.",
+    "Interreg DANUBE: 14 států Podunají; priority Smarter, Greener, More social, Better cooperation governance; alokace 231,1 mil. EUR (EFRR, IPA, NDICI); vazba na strategii EU pro Podunají (EUSDR).",
+    "INTERREG EUROPE: celé území EU (+ Norsko, Švýcarsko); zlepšit regionální rozvojové politiky; ‚měkké‘ projekty, partneři ze min. 3 států, typicky 4 roky; spolufinancování 80 % veřejné, 70 % soukromé neziskové subjekty, národní až 10 %.",
+    "ESPON: analytické podklady a data o území pro politiky; 31 států; alokace 60 mil. €, dotace 100 % (státní rozpočet ČR se neposkytuje).",
+    "INTERACT: zvyšuje efektivitu programů územní spolupráce (šíření znalostí, poradenství); nové projekty pro veřejnost nerealizuje.",
+    "URBACT IV: udržitelný rozvoj měst (od roku 2002); 3 cíle; příjemci hlavně města a obce; EFRR 79,8 mil. EUR; dotace 65–80 %."
+  ],
+  otazky:[
+    {t:"m", q:"Které programy patří mezi programy nadnárodní spolupráce?", o:["Interreg Central Europe","Interreg DANUBE","ESPON","URBACT IV"], c:[0,1], e:"ESPON a URBACT IV jsou meziregionální."},
+    {t:"m", q:"Které programy patří mezi programy meziregionální spolupráce?", o:["INTERREG EUROPE","ESPON","URBACT IV","Interreg DANUBE","Interreg Central Europe"], c:[0,1,2], e:"Meziregionální: INTERREG EUROPE, ESPON, INTERACT, URBACT IV. DANUBE a Central Europe jsou nadnárodní."},
+    {t:"tf", q:"Program ESPON poskytuje dotaci 100 % a dotace ze státního rozpočtu se českým partnerům neposkytuje.", c:true, e:"Ano."},
+    {t:"m", q:"Na co se zaměřuje program URBACT IV?", o:["Udržitelný rozvoj měst","Sladkovodní akvakulturu","Výstavbu dálnic","Podporu zemědělců"], c:[0], e:"Města a obce, integrovaný udržitelný rozvoj měst."},
+    {t:"tf", q:"Program INTERACT realizuje nové projekty, do kterých se může zapojit široká veřejnost.", c:false, e:"Nerealizuje; zaměřuje se na podporu a efektivitu programů Interreg."},
+    {t:"m", q:"Kolik států zahrnuje Interreg DANUBE?", o:["14","9","27","5"], c:[0], e:"14 států Podunají. Central Europe má 9 států."},
+    {t:"o", q:"Rozdělte programy na nadnárodní a meziregionální spolupráci a stručně uveďte, čím se liší od přeshraničních.", a:"Nadnárodní: Interreg Central Europe, Interreg DANUBE (velká nadnárodní území, např. střední Evropa, Podunají). Meziregionální: INTERREG EUROPE, ESPON, INTERACT, URBACT IV (spolupráce regionů napříč celou EU, výměna zkušeností, data, města). Přeshraniční jsou jen podél společné hranice dvou států."}
+  ]},
+{ id:19, nazev:"Dotace pro firmy a podnikatele: podle investice",
+  vyklad:[
+    "Dotace pro firmy lze rozdělit na dotace podle investice a dotace podle operačních programů.",
+    "Podle investice: 1) stroje a technologie, 2) výzkum a vývoj, 3) zateplení a rekonstrukce nemovitostí, 4) ICT a digitalizace, 5) zaměstnanci, 6) ekologie a energetika, 7) pražské firmy, 8) evropské a mezinárodní programy, + dostupné nájemní bydlení.",
+    "Stroje: hlavně z OP TAK (osm programů), dále OPŽP, NPO, PRV, IROP.",
+    "Výzkum a vývoj: až 80 % nákladů na mzdy vývojářů, stroje; programy SIGMA, Twist, Horizon Europe Pilíř I a II.",
+    "ICT a digitalizace: dotace od 1 mil. až po desítky milionů Kč; hardware i software až o polovinu levněji.",
+    "Zaměstnanci: TREND–Nováčci, Twist, PRODEF (obranný průmysl, až 100 %), EDF.",
+    "Ekologie: Nové úspory energie (OP TAK, bezúročný úvěr), EDF, Inovační fond, výzva ENERG ETS.",
+    "Evropské a mezinárodní programy: balík přes 190 mld. EUR (Horizon Europe Pilíř I–III, EDF)."
+  ],
+  otazky:[
+    {t:"m", q:"Jak lze rozdělit dotační programy pro firmy a podnikatele?", o:["Podle investice","Podle operačních programů","Podle velikosti zisku","Podle počtu poboček"], c:[0,1], e:"Dotace na investice a dotace podle operačních programů."},
+    {t:"m", q:"Co patří mezi dotace podle investice?", o:["Dotace na stroje a technologie","Dotace na výzkum a vývoj","Dotace na ICT a digitalizaci","Dotace na dividendy"], c:[0,1,2], e:"Dále zateplení, zaměstnanci, ekologie a energetika, pražské firmy, evropské programy."},
+    {t:"m", q:"Ze kterého programu lze získat dotace na nákup strojů nejčastěji?", o:["OP TAK","OP Rybářství","ESPON","Visegrádský fond"], c:[0], e:"OP TAK je stěžejní, nabízí osm programů."},
+    {t:"tf", q:"Na mzdy vývojových pracovníků lze z dotací na výzkum a vývoj získat až 80 % nákladů.", c:true, e:"Ano."},
+    {t:"m", q:"Které programy podporují výzkum a vývoj (VaV)?", o:["SIGMA","Twist – Inovace do praxe","Horizon Europe Pilíř I","Nová zelená úsporám"], c:[0,1,2], e:"NZÚ je pro domácnosti a energetické úspory."},
+    {t:"o", q:"Uveďte dotace pro firmy podle investice a ke dvěma z nich příklad programu.", a:"Stroje a technologie (OP TAK), výzkum a vývoj (SIGMA, Twist, Horizon Europe), zateplení a rekonstrukce, ICT a digitalizace, zaměstnanci (TREND, PRODEF), ekologie a energetika (Nové úspory energie, Inovační fond), pražské firmy, evropské a mezinárodní programy, dostupné nájemní bydlení."}
+  ]},
+{ id:20, nazev:"Dotace pro firmy a podnikatele: podle operačních programů",
+  vyklad:[
+    "Dotace podle OP lze rozdělit na: operační programy v ČR (OP TAK, OPŽP, IROP, OP Z+, OP ST), unijní programy (Horizont Evropa, Digitální Evropa, LIFE, EU4Health, Evropský obranný fond, Inovační fond) a národní dotace a fondy (TAČR, NSA, MPO, MV, NPO, Národní plán ŽP).",
+    "OPŽP: soukromé i veřejné subjekty, ochrana a kvalita ŽP, podpora 15–85 %; spravuje MŽP se SFŽP a AOPK. Podnikatelé jen v 2., 3. a 4. prioritní ose (ovzduší, odpady, krajina). 5 prioritních os: voda, ovzduší, odpady, příroda a krajina, úspory energie veřejných budov.",
+    "OP Spravedlivá transformace: jen uhelné regiony (MSK, Ústecký, Karlovarský); diverzifikace, VaVaI, digitalizace, rekvalifikace, OZE, energetická účinnost.",
+    "IROP: veřejná správa (obce, města, nemocnice, školy); z EFRR téměř 4,8 mld. EUR (cca 117,7 mld. Kč); spravuje MMR; projekty mohou dobíhat do 2029.",
+    "OP Zaměstnanost plus: z ESF+; budoucnost práce, sociální začleňování, sociální inovace, materiální pomoc nejchudším."
+  ],
+  otazky:[
+    {t:"m", q:"Ve kterých prioritních osách OPŽP mohou čerpat podnikatelé?", o:["2. osa (ovzduší)","3. osa (odpady)","4. osa (krajina)","1. osa (voda)","5. osa (veřejné budovy)"], c:[0,1,2], e:"Pouze 2., 3. a 4. prioritní osa."},
+    {t:"m", q:"V jakém rozmezí se pohybuje výše podpory v OPŽP?", o:["15–85 %","40–75 %","100 %","5–10 %"], c:[0], e:"Liší se podle typu žadatele, aktivity a místa."},
+    {t:"tf", q:"O dotace z OP Spravedlivá transformace mohou žádat pouze subjekty z uhelných regionů.", c:true, e:"Moravskoslezský, Ústecký a Karlovarský kraj."},
+    {t:"m", q:"Na koho se zaměřuje IROP?", o:["Veřejná správa: obce, města, nemocnice, školská zařízení","Výhradně velké průmyslové podniky","Jen zemědělci","Jen výzkumné organizace"], c:[0], e:"IROP spravuje MMR."},
+    {t:"m", q:"Z jakého fondu čerpá OP Zaměstnanost plus?", o:["Evropský sociální fond plus","Fond soudržnosti","Modernizační fond","Inovační fond"], c:[0], e:"ESF+."},
+    {t:"m", q:"Co patří podle podkladů do skupiny ‚Národní dotace a fondy‘?", o:["TAČR","Národní sportovní agentura","Národní plán obnovy","Horizont Evropa"], c:[0,1,2], e:"Horizont Evropa je unijní program."}
+  ]},
+{ id:21, nazev:"Unijní programy: příklady, Horizon Europe a další",
+  vyklad:[
+    "Unijní zdroje pro firmy: Horizon Europe, Evropský obranný fond (EDF), EU4Health, Digitální Evropa, Inovační fond, LIFE, CEF II, AGILE, Společná zemědělská politika.",
+    "Horizon Europe (2021–2027): stěžejní program pro výzkum a inovace, rozpočet cca 95,5 mld. EUR, navazuje na Horizont 2020. Tři pilíře: 1) Vynikající věda (MSCA), 2) Globální výzvy a konkurenceschopnost evropského průmyslu, 3) Inovativní Evropa (EIC). Projekty 1–15 mil. EUR, míra podpory až 100 %, většinou konsorcium min. 3 subjektů ze 3 států.",
+    "EU4Health: zdraví, cca 5,3 mld. EUR, reakce na COVID-19. Digitální Evropa: zavádění digitálních technologií do praxe, cca 7,5 mld. EUR.",
+    "Inovační fond (2020–2030): nízkouhlíkové technologie, cca 40 mld. EUR.",
+    "LIFE: od roku 1992, životní prostředí a klima, přes 5,45 mld. EUR; obvykle 60 %, až 95 %; v ČR i Národní výzva LIFE (MŽP).",
+    "SZP: potraviny a konkurenceschopnost zemědělství, Strategický plán 2023–2027. CEF2: transevropské sítě, pilíře doprava, energetika, digitální technologie (agentura CINEA).",
+    "AGILE: obranné inovace, 115 mil. eur, až 100 %. Visegrádský fond: sídlo Bratislava, založen 2000 státy V4, 11 mil. eur ročně; granty, stipendia, rezidence."
+  ],
+  otazky:[
+    {t:"m", q:"Jaký je přibližný rozpočet programu Horizon Europe 2021–2027?", o:["95,5 mld. EUR","5,3 mld. EUR","7,5 mld. EUR","550 mld. Kč"], c:[0], e:"5,3 mld. má EU4Health, 7,5 mld. Digitální Evropa."},
+    {t:"m", q:"Jaké jsou tři pilíře programu Horizon Europe?", o:["Vynikající věda","Globální výzvy a konkurenceschopnost evropského průmyslu","Inovativní Evropa","Zelená infrastruktura"], c:[0,1,2], e:"Tři pilíře."},
+    {t:"tf", q:"Míra podpory v programu Horizon Europe může dosáhnout až 100 %.", c:true, e:"Ano; obvyklé projekty 1–15 mil. EUR."},
+    {t:"tf", q:"Program Horizon Europe navazuje na program Horizont 2020.", c:true, e:"Ano."},
+    {t:"m", q:"Který program je zaměřen na zdraví a vznikl jako reakce na pandemii COVID-19?", o:["EU4Health","Digitální Evropa","CEF II","LIFE"], c:[0], e:"EU4Health, cca 5,3 mld. EUR."},
+    {t:"m", q:"Jaké jsou pilíře CEF2 (Nástroj pro propojení Evropy)?", o:["Doprava","Energetika","Digitální technologie","Zemědělství"], c:[0,1,2], e:"CEF Transport, CEF Energy, CEF Digital."},
+    {t:"m", q:"Jaká je obvyklá základní dotační sazba programu LIFE?", o:["60 %","100 %","15 %","40 %"], c:[0], e:"Obvykle 60 %, u některých projektů až 95 %."},
+    {t:"o", q:"Popište program Horizon Europe: zaměření, pilíře, rozpočet a míru podpory.", a:"Stěžejní program EU pro výzkum a inovace 2021–2027, cca 95,5 mld. EUR, navazuje na Horizont 2020. Pilíře: Vynikající věda, Globální výzvy a konkurenceschopnost evropského průmyslu, Inovativní Evropa (EIC). Projekty obvykle 1–15 mil. EUR pro konsorcium, míra podpory až 100 %, většinou mezinárodní konsorcium (min. 3 subjekty ze 3 států)."}
+  ]},
+{ id:22, nazev:"Dotační programy pro ČR z národních zdrojů",
+  vyklad:[
+    "Vybrané národní zdroje: Národní rozvojová banka, Ministerstvo vnitra, Národní plán ŽP, Národní plán obnovy, TAČR, MPO, MMR, Modernizační fond, Program rozvoje venkova, Národní sportovní agentura.",
+    "Národní rozvojová banka (dříve ČMZRB): státní banka, nevytváří zisk; návratné finanční nástroje: zvýhodněné úvěry, bankovní záruky, rozvojové a infrastrukturní projekty.",
+    "Národní plán obnovy: čerpá z Nástroje pro oživení a odolnost; 7 pilířů (např. Fyzická infrastruktura a zelená tranzice 92,5 mld. Kč, Digitální transformace 33,8 mld. Kč).",
+    "Program rozvoje venkova (MZe + SZIF): konkurenceschopnost zemědělství, lesnictví a potravinářství; dotace 25–100 %; žádosti přes Portál farmáře eAGRI.",
+    "NPŽP: doplněk k OPŽP, NZÚ, Modernizačnímu fondu…; financuje SFŽP z poplatků a pokut; dotace, půjčky nebo kombinace.",
+    "TAČR: spolupráce výzkumu a podniků, podpora až 100 %, i Praha a velké podniky, hlavně mzdy; výsledky patent, prototyp, software atd.",
+    "Modernizační fond: nízkouhlíkové technologie, energetická účinnost, OZE; pro ČR 2021–2030 odhad 384 mld. Kč (podle cen emisních povolenek).",
+    "SFŽP: půjčky a finanční nástroje (voda, oběhové hospodářství, brownfieldy). Národní sportovní agentura (převzala od MŠMT): investiční, neinvestiční a parasport výzvy; míra podpory 70 %, dotace 10–120 mil. Kč."
+  ],
+  otazky:[
+    {t:"m", q:"Jaké jsou hlavní nástroje podpory Národní rozvojové banky?", o:["Zvýhodněné úvěry","Bankovní záruky","Rozvojové a infrastrukturní projekty","Nevratné dotace na mzdy"], c:[0,1,2], e:"NRB poskytuje převážně návratné finanční nástroje."},
+    {t:"tf", q:"Národní rozvojová banka dříve působila pod názvem Českomoravská záruční a rozvojová banka (ČMZRB).", c:true, e:"Ano."},
+    {t:"m", q:"Jaká je aktuální odhadovaná částka Modernizačního fondu pro ČR na léta 2021–2030?", o:["384 mld. Kč","550,5 mld. Kč","40 mld. EUR","95,5 mld. EUR"], c:[0], e:"Odvíjí se od cen emisních povolenek."},
+    {t:"m", q:"Jaké výhody mají programy TAČR?", o:["Vysoká míra podpory až 100 %","Podpora i pro podniky v Praze","Dotace bez omezení i pro velké podniky","Pouze investiční podpora budov"], c:[0,1,2], e:"Dotovány jsou zejména mzdy zaměstnanců."},
+    {t:"m", q:"Kdo spravuje Program rozvoje venkova?", o:["Ministerstvo zemědělství se SZIF","Ministerstvo pro místní rozvoj","Národní rozvojová banka","TAČR"], c:[0], e:"MZe ve spolupráci se Státním zemědělským intervenčním fondem."},
+    {t:"tf", q:"Národní sportovní agentura převzala oblast podpory sportu od MŠMT.", c:true, e:"Ano; míra podpory 70 % ze způsobilých výdajů."},
+    {t:"o", q:"Uveďte příklady národních dotačních zdrojů v ČR a stručně popište TAČR a Modernizační fond.", a:"Např. NRB, MV, NPŽP, NPO, TAČR, MPO, MMR, Modernizační fond, PRV, NSA. TAČR: podpora spolupráce výzkumu a podniků, až 100 %, hlavně mzdy, výsledky typu patent, prototyp, software. Modernizační fond: nízkouhlíkové technologie, energetická účinnost, OZE, pro ČR cca 384 mld. Kč (2021–2030)."}
+  ]},
+{ id:23, nazev:"Dotace MPO: domácnosti, podniky, obce a veřejný sektor",
+  vyklad:[
+    "MPO podporuje podnikání přes operační programy; žádosti přes ISKP2021+ nebo dotační portál MPO; poradenství Agentura pro podnikání a inovace (API).",
+    "Hlavní programy MPO: OP TAK, Národní plán obnovy, Nová zelená úsporám (spolupráce), národní programy pro MSP.",
+    "Dotační programy MPO jsou určeny pro: domácnosti, podniky, obce/veřejný sektor.",
+    "Domácnosti: zateplení, okna, fotovoltaika, tepelná čerpadla. Program Nová zelená úsporám (rodinné a bytové domy); NZÚ Light (dílčí renovace, zvýhodnění pro seniory a nízkopříjmové); Oprav dům po babičce (zálohová dotace na komplexní rekonstrukci).",
+    "Podniky: OP TAK (snížení energetické náročnosti), Modernizační fond (modernizace energetiky, dekarbonizace), OP ST (uhelné regiony).",
+    "Obce/veřejný sektor: I. OPŽP, II. IROP (vozidla veřejné dopravy na alternativní pohon), III. Modernizační fond (FVE, veřejné osvětlení; malé obce do 3000 obyv.), IV. OP ST, V. NPŽP, VI. NZÚ (bytové domy obcí), VII. NPO (budovy organizačních složek státu)."
+  ],
+  otazky:[
+    {t:"m", q:"Pro koho jsou určeny dotační programy MPO?", o:["Domácnosti","Podniky","Obce/veřejný sektor","Zahraniční vlády"], c:[0,1,2], e:"Tři skupiny."},
+    {t:"m", q:"Které programy jsou relevantní pro dotace MPO pro domácnosti?", o:["Nová zelená úsporám","Nová zelená úsporám Light","Oprav dům po babičce","ESPON"], c:[0,1,2], e:"Tři programy pro domácnosti."},
+    {t:"m", q:"Které programy jsou relevantní pro dotace MPO pro podniky?", o:["OP TAK","Modernizační fond","OP Spravedlivá transformace","EU4Health"], c:[0,1,2], e:"OP TAK, Modernizační fond, OP ST."},
+    {t:"tf", q:"Program NZÚ Light nabízí zvýhodněné dotace pro seniory a domácnosti s nižšími příjmy.", c:true, e:"Ano, např. na zateplení a výměnu kotlů na uhlí."},
+    {t:"m", q:"Kdo pomáhá s přípravou a administrací projektů MPO?", o:["Agentura pro podnikání a inovace (API)","Národní orgán pro koordinaci","Státní fond životního prostředí","Evropská komise"], c:[0], e:"API."},
+    {t:"tf", q:"Z IROP mohou obce získat podporu na dopravní prostředky veřejné dopravy na alternativní pohon.", c:true, e:"Ano, výzva Zelená infrastruktura měst a obcí."},
+    {t:"o", q:"Popište dotace MPO pro domácnosti, podniky a obce/veřejný sektor (vždy aspoň jeden program).", a:"Domácnosti: energetické úspory (zateplení, okna, FVE, tepelná čerpadla), Nová zelená úsporám, NZÚ Light, Oprav dům po babičce. Podniky: OP TAK, Modernizační fond, OP ST. Obce/veřejný sektor: OPŽP, IROP, Modernizační fond, OP ST, NPŽP, NZÚ, NPO."}
+  ]},
+{ id:24, nazev:"Národní orgán pro koordinaci (NOK)",
+  vyklad:[
+    "NOK je centrální metodický a koordinační orgán pro implementaci programů z fondů EU v ČR; působí v rámci MMR. Legislativní základ: § 17a zákona č. 248/2000 Sb.",
+    "Je partnerem Evropské komise za ČR, připravuje a řídí Dohodu o partnerství, spravuje monitorovací systém, je metodickým orgánem a centrálním orgánem pro publicitu.",
+    "6 oblastí činnosti: 1) metodická role, 2) koordinace pro dosahování výsledků, 3) příprava a realizace Dohody o partnerství, 4) partner EK (vyjednávání legislativy), 5) správce monitorovacího systému, 6) publicita a absorpční kapacita.",
+    "Další činnosti: základní podmínky EK, strategické řízení, odstraňování legislativních bariér, boj proti korupci a podvodům, integrované přístupy, rozvoj kapacit, spolupráce s MF (Auditní a Platební orgán).",
+    "Výbory: Řídící a koordinační výbor (ŘKV), Koordinační výbory NSRR, Pracovní skupina NOK.",
+    "Cíl: aby ČR efektivně, účelně a hospodárně vyčerpala celou alokaci z fondů EU.",
+    "Evaluace = hodnocení, zdroj evidence a spolehlivých podkladů. Monitorování: finančního pokroku, věcného pokroku (indikátory), horizontálních témat (udržitelný rozvoj, rovné příležitosti), hodnocení efektivity.",
+    "Semafor (únor 2026): vysoké riziko OP TAK; střední OP ST a OP JAK; nízké IROP, Rybářství, ŽP, Zaměstnanost plus, Doprava."
+  ],
+  otazky:[
+    {t:"m", q:"Co je Národní orgán pro koordinaci (NOK)?", o:["Centrální metodický a koordinační orgán pro implementaci programů z fondů EU v ČR","Řídicí orgán OP TAK","Útvar Evropské komise v Bruselu","Státní banka poskytující úvěry"], c:[0], e:"NOK působí v rámci MMR."},
+    {t:"m", q:"Které činnosti patří NOK?", o:["Příprava a řízení Dohody o partnerství","Správa monitorovacího systému","Publicitní činnost a absorpční kapacita","Proplácení faktur příjemcům"], c:[0,1,2], e:"NOK má 6 oblastí činnosti; proplácení dělají řídicí orgány."},
+    {t:"tf", q:"Legislativní základ pro činnost NOK je v § 17a zákona č. 248/2000 Sb.", c:true, e:"Ano."},
+    {t:"m", q:"Které výbory a skupiny jsou součástí NOK?", o:["Řídící a koordinační výbor","Koordinační výbory NSRR","Pracovní skupina NOK","Rada guvernérů ECB"], c:[0,1,2], e:"Tři uvedené."},
+    {t:"m", q:"Jaké formy monitorování zdrojů EU uvádějí podklady?", o:["Monitorování finančního pokroku","Monitorování věcného pokroku","Monitorování horizontálních témat","Monitorování cen akcií"], c:[0,1,2], e:"Dále hodnocení efektivity a reálné funkčnosti."},
+    {t:"tf", q:"Horizontálními cíli jsou udržitelný rozvoj a rovné příležitosti.", c:true, e:"Ano."},
+    {t:"m", q:"Který program měl v semaforu z února 2026 vysoké riziko?", o:["OP TAK","IROP","OP Doprava","OP Rybářství"], c:[0], e:"Vysoké riziko OP TAK; střední OP ST a OP JAK; ostatní nízké."},
+    {t:"o", q:"Co je NOK, co dělá a jaký je cíl jeho činnosti?", a:"Centrální metodický a koordinační orgán (MMR) pro implementaci programů z fondů EU, § 17a zák. 248/2000 Sb. Činnosti: metodika, koordinace výsledků, Dohoda o partnerství, partner EK, správa monitorovacího systému, publicita a absorpční kapacita. Cíl: efektivně, účelně a hospodárně vyčerpat celou alokaci z fondů EU."}
+  ]}
+];
+
+</script>
+<script>
+// ====== ENGINE ======
+const KEY="dotace-zkouska-v1";
+let S={}; try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.okr=S.okr||{}; S.tests=S.tests||[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const app=()=>$("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function rec(okrId,ok){const r=S.okr[okrId]||(S.okr[okrId]={ok:0,n:0});r.n++;if(ok)r.ok++;save()}
+function pct(okrId){const r=S.okr[okrId];return r&&r.n?Math.round(100*r.ok/r.n):null}
+
+function home(){
+  const total=OKRUHY.reduce((a,k)=>a+k.otazky.length,0);
+  let last=S.tests.length?S.tests[S.tests.length-1]:null;
+  app().innerHTML=`
+  <div class="card"><h2>Ahoj! 👋</h2>
+   <p>Tady se připravíš na zkoušku z dotací. Je tu <b>${OKRUHY.length} okruhů</b> s výkladem a <b>${total} otázek</b> jen z učiva z přednášek.</p>
+   <p class="muted"><b>Jak vypadá zkouška:</b> nejvýš 20 otázek, 2 otevřené, ostatní s možnostmi (správně může být 1 až 3 možnosti) a pravda/nepravda. Projít je potřeba víc než polovina.</p>
+   ${last?`<p class="muted">Poslední test nanečisto: <b>${last.score}/${last.max}</b> (${last.date})</p>`:""}
+  </div>
+  <div class="grid">
+   <button class="btn big" onclick="startTest()"><b>📝 Test nanečisto</b>20 náhodných otázek jako u zkoušky</button>
+   <button class="btn big sec" onclick="weakest()"><b>🎯 Procvičit slabá místa</b>otázky z okruhů, kde se nejvíc chybuje</button>
+  </div>
+  <div class="card"><h3>Okruhy</h3><p class="muted">Klikni na okruh: nejdřív si přečti výklad, pak procvičuj.</p>
+  ${OKRUHY.map(k=>{const p=pct(k.id);return `<div class="okr" onclick="okruh(${k.id})"><div class="num">${k.id}</div><div class="t">${esc(k.nazev)}<div class="bar"><i style="width:${p??0}%"></i></div></div><div class="pct">${p==null?"–":p+" %"}</div></div>`}).join("")}
+  <p style="margin-top:12px"><button class="btn sec" onclick="if(confirm('Opravdu vymazat celý pokrok?')){S={okr:{},tests:[]};save();home()}">Vymazat pokrok</button></p>
+  </div>`;
+  scrollTo(0,0);
+}
+function okruh(id){
+  const k=OKRUHY.find(x=>x.id===id);
+  app().innerHTML=`<div class="card"><span class="tag">Okruh ${k.id} z ${OKRUHY.length}</span><h2>${esc(k.nazev)}</h2>
+  <ul class="vy">${k.vyklad.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>
+  <div class="row"><button class="btn" onclick="practice(${k.id})">Procvičit okruh (${k.otazky.length} otázek)</button>
+  ${id>1?`<button class="btn sec" onclick="okruh(${id-1})">← Předchozí</button>`:""}
+  ${id<OKRUHY.length?`<button class="btn sec" onclick="okruh(${id+1})">Další okruh →</button>`:""}</div></div>`;
+  scrollTo(0,0);
+}
+
+// ====== QUIZ RUNNER ======
+let RUN=null;
+function run(list,mode,title){RUN={list,i:0,mode,title,score:0,max:list.length,log:[]};show()}
+function practice(id){const k=OKRUHY.find(x=>x.id===id);run(shuffle(k.otazky.map(q=>({...q,okr:k.id}))),"practice",`Okruh ${k.id}: ${k.nazev}`)}
+function weakest(){
+  const sorted=OKRUHY.slice().sort((a,b)=>(pct(a.id)??-1)-(pct(b.id)??-1));
+  const pick=sorted.slice(0,4); let qs=[];
+  pick.forEach(k=>qs.push(...shuffle(k.otazky).slice(0,4).map(q=>({...q,okr:k.id}))));
+  run(shuffle(qs),"practice","Procvičení slabých míst");
+}
+function startTest(){
+  const all=[];OKRUHY.forEach(k=>k.otazky.forEach(q=>all.push({...q,okr:k.id})));
+  const by=t=>shuffle(all.filter(q=>q.t===t));
+  const used=new Set(); const take=(arr,n)=>{const out=[];for(const q of arr){if(out.length>=n)break;out.push(q)}return out};
+  // rozložit přes okruhy: preferovat různé okruhy
+  const spread=(arr,n)=>{const out=[],seen=new Set();for(const q of arr){if(out.length>=n)break;if(!seen.has(q.okr)){out.push(q);seen.add(q.okr)}}for(const q of arr){if(out.length>=n)break;if(!out.includes(q))out.push(q)}return out};
+  const list=shuffle([...spread(by("m"),12),...spread(by("tf"),6)]).concat(spread(by("o"),2));
+  run(list,"test","Test nanečisto");
+}
+function show(){
+  const R=RUN,q=R.list[R.i],k=OKRUHY.find(x=>x.id===q.okr);
+  let body="";
+  if(q.t==="m"){
+    q._ord=q._ord||shuffle(q.o.map((_,i)=>i));
+    body=`<div class="hint">Vyber všechny správné možnosti (správně může být 1 až 3).</div>`+q._ord.map(i=>`<label class="opt" id="o${i}"><input type="checkbox" value="${i}" onchange="this.parentNode.classList.toggle('sel',this.checked)"><span>${esc(q.o[i])}</span></label>`).join("");
+  } else if(q.t==="tf"){
+    body=`<div class="hint">Pravda, nebo nepravda?</div><label class="opt" id="oT"><input type="radio" name="tf" value="1" onchange="selTF()"><span>Pravda</span></label><label class="opt" id="oF"><input type="radio" name="tf" value="0" onchange="selTF()"><span>Nepravda</span></label>`;
+  } else {
+    body=`<div class="hint">Otevřená otázka: napiš odpověď (nebo si ji řekni nahlas), pak porovnej se vzorem.</div><textarea id="ans" placeholder="Tvoje odpověď…"></textarea>`;
+  }
+  app().innerHTML=`<div class="card"><div class="prog">${esc(R.title)} · otázka ${R.i+1} z ${R.list.length}</div>
+  <span class="tag">Okruh ${k.id}: ${esc(k.nazev)}</span>
+  <div class="q">${esc(q.q)}</div>${body}<div id="fb"></div>
+  <div class="row" id="ctl"><button class="btn" onclick="check()">${q.t==="o"?"Ukázat vzorovou odpověď":"Zkontrolovat"}</button>
+  <button class="btn sec" onclick="if(confirm('Ukončit a vrátit se domů?'))home()">Ukončit</button></div></div>`;
+  scrollTo(0,0);
+}
+function selTF(){document.querySelectorAll('.opt').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked))}
+function check(){
+  const R=RUN,q=R.list[R.i],fb=$("fb");
+  if(q.t==="o"){
+    fb.innerHTML=`<div class="fb neu"><b>Vzorová odpověď:</b><br>${esc(q.a)}</div><p class="muted" style="margin-top:10px">Jak ti to šlo? Ohodnoť se poctivě:</p>`;
+    $("ctl").innerHTML=`<button class="btn" onclick="selfRate(1)">✅ Uměla jsem</button><button class="btn sec" onclick="selfRate(0.5)">🟡 Částečně</button><button class="btn sec" onclick="selfRate(0)">❌ Neuměla jsem</button>`;
+    return;
+  }
+  let ok;
+  if(q.t==="m"){
+    const sel=[...document.querySelectorAll('.opt input')].filter(x=>x.checked).map(x=>+x.value);
+    if(!sel.length){alert("Vyber aspoň jednu možnost.");return}
+    ok=sel.length===q.c.length&&sel.every(i=>q.c.includes(i));
+    q.o.forEach((_,i)=>{const el=$("o"+i),isC=q.c.includes(i),isS=sel.includes(i);el.classList.remove('sel');if(isC&&isS)el.classList.add('right');else if(isS)el.classList.add('wrong');else if(isC)el.classList.add('miss')});
+  } else {
+    const v=document.querySelector('input[name=tf]:checked'); if(!v){alert("Vyber pravda, nebo nepravda.");return}
+    const ans=v.value==="1"; ok=ans===q.c;
+    $("oT").classList.remove('sel');$("oF").classList.remove('sel');
+    $(q.c?"oT":"oF").classList.add('right'); if(!ok)$(ans?"oT":"oF").classList.add('wrong');
+  }
+  document.querySelectorAll('.opt input').forEach(x=>x.disabled=true);
+  finish(ok?1:0, ok?`<div class="fb ok"><b>Správně!</b> ${esc(q.e||"")}</div>`:`<div class="fb bad"><b>Tohle není ono.</b> ${q.t==="m"?"Správné možnosti jsou zeleně (přerušovaně = ty, které jsi nevybrala). ":"Správně je: <b>"+(q.c?"Pravda":"Nepravda")+"</b>. "}${esc(q.e||"")}</div>`);
+}
+function selfRate(v){finish(v,"")}
+function finish(pts,html){
+  const R=RUN,q=R.list[R.i];
+  R.score+=pts; R.log.push({q,pts}); rec(q.okr,pts>=1);
+  $("fb").innerHTML+=html;
+  const last=R.i===R.list.length-1;
+  $("ctl").innerHTML=`<button class="btn" onclick="next()">${last?"Výsledek":"Další otázka →"}</button>`;
+  if(q.t==="o") next();
+}
+function next(){RUN.i++; if(RUN.i<RUN.list.length) show(); else result()}
+function result(){
+  const R=RUN, sc=Math.round(R.score*10)/10, pass=R.score>R.max/2;
+  if(R.mode==="test"){S.tests.push({score:sc,max:R.max,date:new Date().toLocaleDateString("cs-CZ")});save()}
+  const wrong=R.log.filter(l=>l.pts<1);
+  const weakOkr=[...new Set(wrong.map(l=>l.q.okr))];
+  app().innerHTML=`<div class="card"><h2>${esc(R.title)}: výsledek</h2>
+  <div class="res ${pass?"pass":"fail"}">${sc} / ${R.max}</div>
+  <p>${R.mode==="test"?(pass?"🎉 Prošla bys! U zkoušky je potřeba víc než polovina.":"Zatím by to nestačilo, je potřeba víc než polovina. Projdi okruhy níže a zkus to znovu."):(pass?"Pěkná práce!":"Vrať se k výkladu a zkus to znovu.")}</p>
+  ${weakOkr.length?`<h3>Zopakuj si tyto okruhy</h3>${weakOkr.map(id=>{const k=OKRUHY.find(x=>x.id===id);return `<div class="okr" onclick="okruh(${id})"><div class="num">${id}</div><div class="t">${esc(k.nazev)}</div></div>`}).join("")}`:""}
+  <div class="row" style="margin-top:12px">${R.mode==="test"?`<button class="btn" onclick="startTest()">Nový test</button>`:""}<button class="btn sec" onclick="home()">Domů</button></div></div>
+  ${wrong.length?`<div class="card"><h3>Kde se chybovalo</h3>${wrong.map(l=>`<div style="margin-bottom:12px"><span class="tag">Okruh ${l.q.okr}</span><div><b>${esc(l.q.q)}</b></div><div class="muted">${l.q.t==="m"?"Správně: "+l.q.c.map(i=>esc(l.q.o[i])).join("; "):l.q.t==="tf"?"Správně: "+(l.q.c?"Pravda":"Nepravda"):"Vzor: "+esc(l.q.a)}</div></div>`).join("")}</div>`:""}`;
+  scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
